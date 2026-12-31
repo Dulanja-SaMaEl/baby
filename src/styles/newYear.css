@@ -780,6 +780,12 @@
   color: #FFE680;
 }
 
+.ny-topbar-right-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .ny-moment-counter {
   font-size: 0.82rem;
   font-weight: 700;
@@ -788,6 +794,65 @@
   padding: 0.24rem 0.7rem;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.07);
+}
+
+.ny-fs-top-btn {
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 230, 128, 0.45);
+  background: rgba(255, 230, 128, 0.12);
+  color: #FFE680;
+  font-family: var(--font-main, sans-serif);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.ny-fs-top-btn:hover {
+  background: rgba(255, 230, 128, 0.26);
+  border-color: #FFE680;
+}
+
+.ny-fs-top-btn.is-exit {
+  border-color: rgba(255, 133, 161, 0.65);
+  background: rgba(255, 133, 161, 0.2);
+  color: #FFD6E3;
+}
+
+/* True Full-Screen Cinema Recap Theater Mode (Desktop + Android + iOS Safari) */
+.ny-cinema-card.is-fullscreen {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 98;
+  border-radius: 0;
+  border: none;
+  background: #02050D;
+  display: flex;
+  flex-direction: column;
+  box-shadow: none;
+}
+
+.ny-cinema-card.is-fullscreen .ny-cinema-topbar {
+  padding: calc(0.65rem + env(safe-area-inset-top, 0px)) 1rem 0.65rem;
+  flex-shrink: 0;
+}
+
+.ny-cinema-card.is-fullscreen .ny-cinema-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: auto;
+  width: 100%;
+}
+
+.ny-cinema-card.is-fullscreen .ny-cinema-controls {
+  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  flex-shrink: 0;
 }
 
 /* Cinema Viewport */

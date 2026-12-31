@@ -87,6 +87,7 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
   const [fastMode, setFastMode] = useState(false);
   const [clipSoundOn, setClipSoundOn] = useState(false);
   const [galleryFilter, setGalleryFilter] = useState('all'); // 'all' | 'photo' | 'video'
+  const [isCinemaFullscreen, setIsCinemaFullscreen] = useState(false);
   const [lanternCeremonyActive, setLanternCeremonyActive] = useState(false);
   const [lanternCounter, setLanternCounter] = useState(0);
 
@@ -164,6 +165,55 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
   const goToPrev = useCallback(() => {
     setCurrentIndex((prev) => (prev - 1 + FULL_RECAP_REEL.length) % FULL_RECAP_REEL.length);
   }, []);
+
+  // Toggle Full Screen Cinema Recap (works on Desktop, Android, AND iOS Safari via CSS theater + native Fullscreen API)
+  const toggleCinemaFullscreen = useCallback(() => {
+    soundManager.playPop(130);
+    setIsCinemaFullscreen((prev) => {
+      const next = !prev;
+      try {
+        if (next && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (!next && document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
+      } catch {
+        // Fallback CSS theater fullscreen remains active on iOS / restricted browsers
+      }
+      return next;
+    });
+  }, []);
+
+  // Sync Escape key, keyboard shortcuts, and native browser fullscreen exit
+  useEffect(() => {
+    if (!isCinemaFullscreen) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsCinemaFullscreen(false);
+      } else if (e.key === 'ArrowRight') {
+        goToNext();
+      } else if (e.key === 'ArrowLeft') {
+        goToPrev();
+      } else if (e.key === ' ') {
+        e.preventDefault();
+        setIsReelPlaying((p) => !p);
+      }
+    };
+
+    const handleFsChange = () => {
+      if (!document.fullscreenElement) {
+        setIsCinemaFullscreen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('fullscreenchange', handleFsChange);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('fullscreenchange', handleFsChange);
+    };
+  }, [isCinemaFullscreen, goToNext, goToPrev]);
 
   // Touch swipe left/right on Cinema Stage for natural mobile browsing
   const handleStageTouchStart = (e) => {
@@ -254,7 +304,7 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
   const pad2 = (n) => String(n).padStart(2, '0');
 
   return (
-    <div className={`ny-page-shell ${lanternCeremonyActive ? 'ny-ceremony-mode' : ''}`}>
+    <div className={`ny-page-shell ${lanternCeremonyActive || isCinemaFullscreen ? 'ny-ceremony-mode' : ''}`}>
       {/* Live 60FPS Starlight & Midnight Fireworks Canvas (hidden during serene lantern ceremony) */}
       {!lanternCeremonyActive && (
         <NewYearFireworksCanvas
@@ -475,7 +525,7 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
           </div>
 
           {/* Main Cinema Stage Card */}
-          <div className="ny-cinema-card">
+          <div className={`ny-cinema-card ${isCinemaFullscreen ? 'is-fullscreen' : ''}`}>
             {/* Top Status Strip inside Cinema Frame */}
             <div className="ny-cinema-topbar">
               <div className="ny-cinema-badges">
@@ -486,9 +536,19 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
                   {currentItem.chapterLabel}: {currentItem.chapterTitle}
                 </span>
               </div>
-              <span className="ny-moment-counter">
-                {currentIndex + 1} / {FULL_RECAP_REEL.length}
-              </span>
+              <div className="ny-topbar-right-group">
+                <span className="ny-moment-counter">
+                  {currentIndex + 1} / {FULL_RECAP_REEL.length}
+                </span>
+                <button
+                  className={`ny-fs-top-btn ${isCinemaFullscreen ? 'is-exit' : ''}`}
+                  onClick={toggleCinemaFullscreen}
+                  title={isCinemaFullscreen ? 'Exit Full Screen (Esc)' : 'Watch Recap in Full Screen'}
+                  aria-label={isCinemaFullscreen ? 'Exit Full Screen' : 'Enter Full Screen'}
+                >
+                  {isCinemaFullscreen ? '✕ Exit' : '⛶ Full Screen'}
+                </button>
+              </div>
             </div>
 
             {/* Visual Stage: Photo with Ken Burns OR Auto-Playing Video */}
@@ -589,6 +649,13 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
                   title="Toggle recap speed"
                 >
                   ⚡ {fastMode ? 'Fast Montage' : 'Cinema Pace'}
+                </button>
+                <button
+                  className={`ny-ctrl-btn ny-ctrl-fs ${isCinemaFullscreen ? 'active' : ''}`}
+                  onClick={toggleCinemaFullscreen}
+                  title={isCinemaFullscreen ? 'Exit Full Screen' : 'Open Full Screen Theater'}
+                >
+                  {isCinemaFullscreen ? '✕ Exit Full Screen' : '⛶ Full Screen'}
                 </button>
               </div>
             </div>
@@ -710,7 +777,7 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
       <NewYearAudioPlayer
         ref={audioPlayerRef}
         duckAudio={!lanternCeremonyActive && currentItem.type === 'video' && clipSoundOn}
-        hidden={lanternCeremonyActive}
+        hidden={lanternCeremonyActive || isCinemaFullscreen}
       />
     </div>
   );
