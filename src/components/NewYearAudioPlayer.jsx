@@ -46,7 +46,7 @@ function loadYouTubeIframeAPI() {
   return ytApiPromise;
 }
 
-export const NewYearAudioPlayer = forwardRef(({ duckAudio = false, onPlayingChange }, ref) => {
+export const NewYearAudioPlayer = forwardRef(({ duckAudio = false, hidden = false, onPlayingChange }, ref) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [audioMode, setAudioMode] = useState(CUSTOM_MP3_URL ? 'mp3' : 'youtube'); // 'youtube' | 'mp3' | 'fallback'
@@ -288,8 +288,11 @@ export const NewYearAudioPlayer = forwardRef(({ duckAudio = false, onPlayingChan
         <div ref={ytContainerRef} />
       </div>
 
-      {/* Floating Golden Glass Audio Dock */}
-      <div className={`ny-audio-dock ${isPlaying ? 'is-playing' : ''}`} onClick={(e) => e.stopPropagation()}>
+      {/* Floating Golden Glass Audio Dock (fades completely out during Sky Lantern Ceremony while music keeps playing) */}
+      <div
+        className={`ny-audio-dock ${isPlaying ? 'is-playing' : ''} ${hidden ? 'ny-dock-hidden' : ''}`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           className={`ny-audio-play-btn ${!isPlaying ? 'pulse-gold' : ''}`}
           onClick={togglePlay}

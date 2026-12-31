@@ -8,20 +8,10 @@ import {
 } from '../data/memoriesData';
 import { NewYearFireworksCanvas } from './NewYearFireworksCanvas';
 import { NewYearAudioPlayer } from './NewYearAudioPlayer';
+import { SkyLanternCeremony } from './SkyLanternCeremony';
 import { soundManager } from '../utils/soundEffects';
 
 const SLT_OFFSET_MS = 5.5 * 60 * 60 * 1000; // Sri Lanka Standard Time (UTC+05:30)
-
-const WISH_LANTERN_MESSAGES = [
-  '365 more days of your beautiful smile 💖',
-  'More Kandy sunsets hand in hand 🌅',
-  'Endless road trips & singing together 🎶',
-  'A year filled with peace, joy & love ✨',
-  'Every dream of yours coming true in 2027 🌟',
-  'Holding you tighter through every season 🥂',
-  'Forever choosing you, every single day 💍',
-  'And I will always love you, my princess 💛'
-];
 
 function getSriLankaTimeState() {
   const nowUtcMs = Date.now();
@@ -97,7 +87,7 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
   const [fastMode, setFastMode] = useState(false);
   const [clipSoundOn, setClipSoundOn] = useState(false);
   const [galleryFilter, setGalleryFilter] = useState('all'); // 'all' | 'photo' | 'video'
-  const [lanterns, setLanterns] = useState([]);
+  const [lanternCeremonyActive, setLanternCeremonyActive] = useState(false);
   const [lanternCounter, setLanternCounter] = useState(0);
 
   const audioPlayerRef = useRef(null);
@@ -242,21 +232,18 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
     }
   };
 
-  // Release floating New Year wish sky lantern
+  // Launch serene full-screen Sky Lantern Ceremony — everything disappears except one glowing lantern & the music
   const handleReleaseLantern = () => {
     soundManager.initContext();
-    soundManager.playLoveChime();
-    const message = WISH_LANTERN_MESSAGES[lanternCounter % WISH_LANTERN_MESSAGES.length];
-    const id = Date.now() + Math.random();
-    const left = 12 + Math.random() * 76;
-
+    setIsReelPlaying(false);
+    setClipSoundOn(false);
     setLanternCounter((c) => c + 1);
-    setLanterns((prev) => [...prev.slice(-7), { id, left, message }]);
-    setFireworkBurst((b) => b + 1);
+    setLanternCeremonyActive(true);
 
-    setTimeout(() => {
-      setLanterns((prev) => prev.filter((l) => l.id !== id));
-    }, 8500);
+    // Ensure "Adele — Lovesong" music is playing smoothly during the lantern ascent
+    if (audioPlayerRef.current && !audioPlayerRef.current.isPlaying) {
+      audioPlayerRef.current.play();
+    }
   };
 
   const filteredGallery = FULL_RECAP_REEL.filter((item) =>
@@ -267,29 +254,26 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
   const pad2 = (n) => String(n).padStart(2, '0');
 
   return (
-    <div className="ny-page-shell">
-      {/* Live 60FPS Starlight & Midnight Fireworks Canvas */}
-      <NewYearFireworksCanvas
-        intensity={isGrandCelebration ? 'grand' : 'ambient'}
-        burstTrigger={fireworkBurst}
-      />
+    <div className={`ny-page-shell ${lanternCeremonyActive ? 'ny-ceremony-mode' : ''}`}>
+      {/* Live 60FPS Starlight & Midnight Fireworks Canvas (hidden during serene lantern ceremony) */}
+      {!lanternCeremonyActive && (
+        <NewYearFireworksCanvas
+          intensity={isGrandCelebration ? 'grand' : 'ambient'}
+          burstTrigger={fireworkBurst}
+        />
+      )}
 
       {/* Ambient Celestial Glow Orbs */}
-      <div className="ny-ambient-aurora" aria-hidden="true" />
+      {!lanternCeremonyActive && <div className="ny-ambient-aurora" aria-hidden="true" />}
 
-      {/* Floating Sky Wish Lanterns Layer */}
-      <div className="ny-lanterns-layer" aria-hidden="true">
-        {lanterns.map((lantern) => (
-          <div
-            key={lantern.id}
-            className="ny-sky-lantern"
-            style={{ left: `${lantern.left}%` }}
-          >
-            <div className="ny-lantern-body">🏮</div>
-            <span className="ny-lantern-wish">{lantern.message}</span>
-          </div>
-        ))}
-      </div>
+      {/* Full-Screen Serene Sky Lantern Ceremony (everything else disappears; only the rising lantern & music remain) */}
+      {lanternCeremonyActive && (
+        <SkyLanternCeremony
+          targetYear={sltTime.targetYear}
+          onReleaseAnother={() => setLanternCounter((c) => c + 1)}
+          onComplete={() => setLanternCeremonyActive(false)}
+        />
+      )}
 
       {/* Cinematic One-Tap Entrance Curtain (ensures instant music + fireworks on mobile & desktop) */}
       {!hasEntered && (
@@ -346,7 +330,15 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
       )}
 
       {/* Main Scrollable New Year Celebration Content */}
-      <div className={`ny-scroll-content ${hasEntered ? 'ny-content-visible' : 'ny-content-blurred'}`}>
+      <div
+        className={`ny-scroll-content ${
+          lanternCeremonyActive
+            ? 'ny-content-vanished'
+            : hasEntered
+            ? 'ny-content-visible'
+            : 'ny-content-blurred'
+        }`}
+      >
         {/* Sticky Top Header Bar */}
         <header className="ny-top-bar">
           {onGoBack ? (
@@ -714,10 +706,11 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
         <div className="ny-bottom-spacer" aria-hidden="true" />
       </div>
 
-      {/* Persistent Floating Soundtrack Player: "I Will Always Love You" */}
+      {/* Persistent Floating Soundtrack Player: "Adele — Lovesong (Slowed & Reverb)" */}
       <NewYearAudioPlayer
         ref={audioPlayerRef}
-        duckAudio={currentItem.type === 'video' && clipSoundOn}
+        duckAudio={!lanternCeremonyActive && currentItem.type === 'video' && clipSoundOn}
+        hidden={lanternCeremonyActive}
       />
     </div>
   );

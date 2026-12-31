@@ -1817,11 +1817,272 @@
   }
 }
 
+/* ==========================================================================
+   FULL-SCREEN SERENE SKY LANTERN CEREMONY (PURE SKY + 1 LANTERN + MUSIC)
+   ========================================================================== */
+
+.ny-page-shell.ny-ceremony-mode {
+  overflow: hidden;
+}
+
+.ny-content-vanished {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: scale(0.985);
+  transition: opacity 0.85s ease, transform 0.85s ease;
+}
+
+.ny-audio-dock.ny-dock-hidden {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate(-50%, 24px) !important;
+  transition: opacity 0.8s ease, transform 0.8s ease !important;
+}
+
+.ny-ceremony-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  z-index: 95;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 85% 42% at 50% 100%, rgba(214, 114, 34, 0.28) 0%, rgba(74, 52, 68, 0.18) 42%, transparent 78%),
+    linear-gradient(180deg, #040918 0%, #0B1830 34%, #1A2A44 68%, #2E3446 88%, #473634 100%);
+  animation: nyCeremonyFadeIn 1.1s ease-out forwards;
+  cursor: pointer;
+}
+
+@keyframes nyCeremonyFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ny-ceremony-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ny-ceremony-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 250, 235, 0.85);
+  animation: nyStarTwinkle 4s ease-in-out infinite alternate;
+}
+
+.ny-ceremony-dot.is-lantern-fleck {
+  background: #FFB647;
+  box-shadow: 0 0 8px 2px rgba(255, 166, 48, 0.7);
+  animation: nyDistantLanternDrift 12s ease-in-out infinite alternate;
+}
+
+@keyframes nyStarTwinkle {
+  0% { opacity: 0.25; transform: scale(0.85); }
+  100% { opacity: 0.95; transform: scale(1.15); }
+}
+
+@keyframes nyDistantLanternDrift {
+  0% { opacity: 0.45; transform: translate(0, 6px) scale(0.9); }
+  100% { opacity: 0.95; transform: translate(4px, -16px) scale(1.15); }
+}
+
+.ny-ceremony-horizon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 22vh;
+  pointer-events: none;
+  background: radial-gradient(ellipse 90% 100% at 50% 100%, rgba(255, 164, 68, 0.26) 0%, transparent 72%);
+}
+
+/* Rising Vertical Ascent Track (starts close to hands, slowly drifts up into the deep sky) */
+.ny-hero-lantern-track {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  will-change: transform, opacity;
+  animation: nyHeroLanternAscend 16.5s cubic-bezier(0.24, 0.08, 0.32, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes nyHeroLanternAscend {
+  0% {
+    transform: translate(-50%, 34vh) scale(1.22);
+    opacity: 0;
+  }
+  8% {
+    transform: translate(-50%, -10vh) scale(1.12);
+    opacity: 1;
+  }
+  20% {
+    transform: translate(-50%, -16vh) scale(1.06);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(-47%, -52vh) scale(0.68);
+    opacity: 1;
+  }
+  82% {
+    transform: translate(-52%, -79vh) scale(0.32);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-49%, -96vh) scale(0.11);
+    opacity: 0.45;
+  }
+}
+
+/* Gentle Organic Night-Breeze Sway */
+.ny-hero-lantern-sway {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: nyHeroLanternSway 4.8s ease-in-out infinite alternate;
+}
+
+@keyframes nyHeroLanternSway {
+  0% { transform: translateX(-14px) rotate(-3.2deg); }
+  50% { transform: translateX(6px) rotate(1.4deg); }
+  100% { transform: translateX(15px) rotate(3.2deg); }
+}
+
+/* Warm Multi-Layered Golden Lantern Glow Aura (ultra-smooth feathered edge, zero visible circle boundary) */
+.ny-hero-lantern-aura {
+  position: absolute;
+  width: clamp(320px, 85vw, 520px);
+  height: clamp(380px, 95vw, 580px);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 50% 60%,
+    rgba(255, 224, 122, 0.44) 0%,
+    rgba(255, 146, 32, 0.22) 24%,
+    rgba(255, 108, 18, 0.08) 44%,
+    rgba(255, 92, 12, 0.02) 58%,
+    transparent 68%
+  );
+  animation: nyAuraBreathe 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes nyAuraBreathe {
+  0% { transform: scale(0.95); opacity: 0.85; }
+  100% { transform: scale(1.06); opacity: 1; }
+}
+
+.ny-hero-lantern-svg {
+  position: relative;
+  z-index: 2;
+  width: clamp(128px, 34vw, 195px);
+  height: auto;
+  filter: drop-shadow(0 0 28px rgba(255, 152, 24, 0.72));
+}
+
+/* Inner Flickering Flame */
+.ny-lantern-flame {
+  transform-origin: 90px 214px;
+  animation: nyFlameFlicker 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes nyFlameFlicker {
+  0% { transform: scale(0.94, 0.92); opacity: 0.9; }
+  50% { transform: scale(1.05, 1.08); opacity: 1; }
+  100% { transform: scale(0.97, 1.02); opacity: 0.94; }
+}
+
+/* Soft Rising/Trailing Golden Embers */
+.ny-lantern-embers {
+  position: absolute;
+  bottom: 6%;
+  left: 50%;
+  z-index: 1;
+}
+
+.ny-lantern-ember {
+  position: absolute;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #FFE58F;
+  box-shadow: 0 0 6px #FF9800;
+  opacity: 0;
+  animation: nyEmberDrift 3s ease-out infinite;
+}
+
+@keyframes nyEmberDrift {
+  0% {
+    opacity: 0;
+    transform: translate(var(--ember-x, 0px), 0px) scale(1);
+  }
+  25% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--ember-x, 0px) * 1.9), 44px) scale(0.2);
+  }
+}
+
+/* Whisper-Subtle Return Controls (hidden until lantern ascends or screen tapped) */
+.ny-ceremony-controls {
+  position: fixed;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translate(-50%, 16px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1s ease, transform 1s ease;
+  width: max-content;
+  max-width: calc(100vw - 1.5rem);
+}
+
+.ny-ceremony-controls.visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+.ny-ceremony-pill {
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 224, 130, 0.42);
+  background: rgba(12, 18, 34, 0.56);
+  backdrop-filter: blur(12px);
+  color: #FFF4D2;
+  font-family: var(--font-main, sans-serif);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.22s ease;
+  min-height: 44px;
+}
+
+.ny-ceremony-pill:hover {
+  background: rgba(255, 182, 71, 0.24);
+  border-color: #FFE082;
+}
+
+.ny-ceremony-pill.ny-ceremony-return {
+  border-color: rgba(255, 255, 255, 0.24);
+  color: rgba(240, 245, 255, 0.85);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ny-direct-entry-btn::before,
   .ny-photo-main.ken-burns-active,
   .ny-sky-lantern,
-  .ny-eq-bars.active span {
+  .ny-eq-bars.active span,
+  .ny-hero-lantern-sway,
+  .ny-lantern-flame,
+  .ny-lantern-ember {
     animation: none !important;
   }
 }
