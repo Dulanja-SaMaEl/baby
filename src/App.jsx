@@ -12,7 +12,9 @@ import { BouquetPage } from './components/BouquetPage';
 import { ScrapbookGalleryPage } from './components/ScrapbookGalleryPage';
 import { LetterPage } from './components/LetterPage';
 import { VideoVaultPage } from './components/VideoVaultPage';
+import { NewYearCelebrationPage } from './components/NewYearCelebrationPage';
 import { soundManager } from './utils/soundEffects';
+import './styles/newYear.css';
 
 export default function App() {
   // Page state sequence: 'loveMeter' -> 'surpriseUnlocked' -> 'milestoneCounter' -> 'giftReveal' -> 'bouquet' -> 'scrapbook' -> 'letter' -> 'videoVault'
@@ -94,15 +96,38 @@ export default function App() {
 
   return (
     <div className="global-app-container" onClick={handleGlobalClick}>
-      {/* Sound Toggle Button */}
-      <button className="sound-toggle-btn" onClick={toggleSound} title="Toggle sound effects">
-        <span>{soundEnabled ? '🔊' : '🔇'}</span>
-        <span>{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
-      </button>
+      {/* Sound Toggle Button (hidden on New Year page which has its own top bar & audio dock) */}
+      {activePage !== 'newYearCelebration' && (
+        <button className="sound-toggle-btn" onClick={toggleSound} title="Toggle sound effects">
+          <span>{soundEnabled ? '🔊' : '🔇'}</span>
+          <span>{soundEnabled ? 'Sound On' : 'Sound Off'}</span>
+        </button>
+      )}
+
+      {/* Direct Quick-Jump Pill to New Year Celebration on intermediate pages */}
+      {(activePage === 'surpriseUnlocked' ||
+        activePage === 'milestoneCounter' ||
+        activePage === 'giftReveal') && (
+        <button
+          className="ny-quick-jump-pill"
+          onClick={(e) => {
+            e.stopPropagation();
+            soundManager.playLoveChime();
+            setActivePage('newYearCelebration');
+          }}
+        >
+          <span>🎆</span>
+          <span>New Year 2027</span>
+        </button>
+      )}
 
       {/* RENDER ACTIVE PAGE STEP WITH SEAMLESS FADE TRANSITION */}
       <div key={activePage} className="night-page-transition-wrapper">
-        {activePage === 'videoVault' ? (
+        {activePage === 'newYearCelebration' ? (
+          <NewYearCelebrationPage
+            onGoBack={() => setActivePage('loveMeter')}
+          />
+        ) : activePage === 'videoVault' ? (
           <VideoVaultPage
             onGoBack={() => setActivePage('letter')}
             onFinishJourney={() => setActivePage('loveMeter')}
@@ -178,6 +203,24 @@ export default function App() {
                   Surprise Unlocked! View Page ✨
                 </button>
               )}
+
+              {/* Direct One-Tap Shortcut Straight to New Year 2027 Celebration & Full Recap */}
+              <div className="ny-direct-entry-wrap">
+                <button
+                  className="ny-direct-entry-btn"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    soundManager.playLoveChime();
+                    setActivePage('newYearCelebration');
+                  }}
+                >
+                  <span className="ny-direct-badge-dot" aria-hidden="true" />
+                  <span>🎆 New Year 2027 Celebration & Recap ✨</span>
+                </button>
+                <span className="ny-direct-subcaption">
+                  🇱🇰 Sri Lanka Midnight Countdown • All 46 Photos & Videos • 🎶 I Will Always Love You
+                </span>
+              </div>
             </main>
           </div>
         )}
