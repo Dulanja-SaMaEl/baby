@@ -1,25 +1,24 @@
 import React, { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
 import { soundManager } from '../utils/soundEffects';
 
-// Optional: If you upload an MP3 of "I Will Always Love You" to Cloudinary, paste its URL here for instant direct MP3 audio.
+// Optional: If you upload an MP3 of "Adele - Lovesong (Slowed & Reverb)" to Cloudinary, paste its URL here for instant direct MP3 audio.
 const CUSTOM_MP3_URL = '';
 
-// Curated YouTube video IDs for Whitney Houston - "I Will Always Love You" (with automatic fallback if an embed is restricted)
+// Curated YouTube video IDs — primary user-selected track: Adele - Lovesong (Slowed & Reverb)
 const YOUTUBE_TRACK_CANDIDATES = [
-  { id: '3JWTaaS7LdU', label: 'Whitney Houston — I Will Always Love You' },
-  { id: '1lWJ65_UnKs', label: 'I Will Always Love You (Lyric Audio)' },
-  { id: '9hJBkfnJ2dE', label: 'I Will Always Love You (Official Audio)' }
+  { id: 'Gq9xXeid6yg', label: 'Adele — Lovesong (Slowed & Reverb)' },
+  { id: '3JWTaaS7LdU', label: 'I Will Always Love You' }
 ];
 
 const FALLBACK_CLOUDINARY_AUDIO =
   'https://res.cloudinary.com/keklxcys/video/upload/v1788220551/Theme_song.mp3';
 
 const ROMANTIC_WHISPERS = [
-  'And I will always love you... 💛',
-  'I will always love you, my darling ✨',
-  'I hope life treats you kind in 2027 🥂',
-  'I wish you joy and happiness — above all, I wish you love 💖',
-  'Every step of the way, my heart is yours forever 🎆'
+  "Whenever I'm alone with you, you make me feel like I am home again 💛",
+  'However far away, I will always love you ✨',
+  'However long I stay, I will always love you 💖',
+  'Whatever words I say, I will always love you 🥂',
+  'Stepping into 2027, forever & always yours 🎆'
 ];
 
 // Load YouTube IFrame API once globally
@@ -280,7 +279,7 @@ export const NewYearAudioPlayer = forwardRef(({ duckAudio = false, onPlayingChan
   const trackLabel =
     audioMode === 'fallback'
       ? 'Young and Beautiful (Romantic Theme)'
-      : 'I Will Always Love You — Whitney Houston';
+      : YOUTUBE_TRACK_CANDIDATES[candidateIdx]?.label || 'Adele — Lovesong (Slowed & Reverb)';
 
   return (
     <>
@@ -294,8 +293,8 @@ export const NewYearAudioPlayer = forwardRef(({ duckAudio = false, onPlayingChan
         <button
           className={`ny-audio-play-btn ${!isPlaying ? 'pulse-gold' : ''}`}
           onClick={togglePlay}
-          aria-label={isPlaying ? 'Pause song' : 'Play I Will Always Love You'}
-          title={isPlaying ? 'Pause music' : 'Play I Will Always Love You'}
+          aria-label={isPlaying ? 'Pause song' : 'Play Adele — Lovesong'}
+          title={isPlaying ? 'Pause music' : 'Play Adele — Lovesong (Slowed & Reverb)'}
         >
           {isPlaying ? '⏸' : '▶'}
         </button>
@@ -309,7 +308,7 @@ export const NewYearAudioPlayer = forwardRef(({ duckAudio = false, onPlayingChan
             {isPlaying
               ? ROMANTIC_WHISPERS[whisperIdx]
               : ytReady || audioMode !== 'youtube'
-              ? 'Tap ▶ to play "I Will Always Love You" 💛'
+              ? 'Tap ▶ to play "Adele — Lovesong" 💛'
               : 'Loading romantic soundtrack...'}
           </p>
         </div>
@@ -335,12 +334,12 @@ export const NewYearAudioPlayer = forwardRef(({ duckAudio = false, onPlayingChan
         {/* Direct YouTube fallback link if user ever wants to see/open full track */}
         {audioMode === 'youtube' && (
           <a
-            href={`https://www.youtube.com/watch?v=${YOUTUBE_TRACK_CANDIDATES[candidateIdx]?.id || '3JWTaaS7LdU'}`}
+            href={`https://www.youtube.com/watch?v=${YOUTUBE_TRACK_CANDIDATES[candidateIdx]?.id || 'Gq9xXeid6yg'}`}
             target="_blank"
             rel="noopener noreferrer"
             className="ny-audio-ext-link"
             title="Open song on YouTube"
-            aria-label="Open I Will Always Love You on YouTube"
+            aria-label="Open Adele — Lovesong on YouTube"
           >
             ↗
           </a>

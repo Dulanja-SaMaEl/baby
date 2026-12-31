@@ -316,7 +316,7 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
               <span>•</span>
               <span>🎬 {VIDEOS_COLLECTION.length} Videos</span>
               <span>•</span>
-              <span>🎶 I Will Always Love You</span>
+              <span>🎶 Adele — Lovesong</span>
             </div>
 
             <button
@@ -462,7 +462,7 @@ export const NewYearCelebrationPage = ({ onGoBack }) => {
             <span className="ny-section-kicker">🎞️ FULL YEAR-IN-REVIEW MOVIE</span>
             <h2 className="ny-section-title">Our {sltTime.recapYear} Story — Every Photo & Video</h2>
             <p className="ny-section-sub">
-              Sit back while our 30 photos & 16 videos play in sequence to <em>“I Will Always Love You”</em> 💛
+              Sit back while our 30 photos & 16 videos play in sequence to <em>“Lovesong” — Adele (Slowed & Reverb)</em> 💛
             </p>
           </div>
 

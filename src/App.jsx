@@ -218,7 +218,7 @@ export default function App() {
                   <span>🎆 New Year 2027 Celebration & Recap ✨</span>
                 </button>
                 <span className="ny-direct-subcaption">
-                  🇱🇰 Sri Lanka Midnight Countdown • All 46 Photos & Videos • 🎶 I Will Always Love You
+                  🇱🇰 Sri Lanka Midnight Countdown • All 46 Photos & Videos • 🎶 Adele — Lovesong
                 </span>
               </div>
             </main>
